@@ -15,11 +15,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Copy and verify the existing public site on the first run
         shell: bash
         run: |
-          if [ ! -f site/index.html ]; then
+          if [ ! -f site/.nojekyll ]; then
+            test -s site/index.html
             python3 - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
@@ -33,8 +34,9 @@ jobs:
                   raise ValueError(name)
               outfile = Path("site") / name
               outfile.parent.mkdir(parents=True, exist_ok=True)
-              url = base + ("" if name == "index.html" else quote(name, safe="/")) + "?v=20"
-              subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "40", url, "-o", str(outfile)], check=True)
+              if name != "index.html":
+                  url = base + quote(name, safe="/") + "?v=20"
+                  subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "40", url, "-o", str(outfile)], check=True)
               if hashlib.sha256(outfile.read_bytes()).hexdigest() != digest:
                   raise ValueError("Checksum mismatch: " + name)
           with ThreadPoolExecutor(max_workers=12) as pool:
