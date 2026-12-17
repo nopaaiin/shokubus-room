@@ -98,199 +98,199 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 .strip figcaption p{margin:6px 0 0;font-size:.96rem;line-height:1.55;word-break:keep-all}
 @media(max-width:650px){.strip{grid-auto-columns:min(78vw,340px)}}
 </style>
-<div id="filmView" class="room-surface detail-view" aria-hidden="true" inert>
+<div id="filmView" lang="en" class="room-surface detail-view" aria-hidden="true" inert>
   <header class="detail-rail">
-  <button class="ui room-control" id="fvBack" type="button" aria-label="방으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg></button>
+  <button class="ui room-control" id="fvBack" type="button" aria-label="Back to room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg></button>
   <button class="ui room-control" id="fvPlay" type="button" aria-label="Play film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l11-7z"/></svg></button>
-  <button class="ui room-control" id="fvSound" type="button" aria-label="소리" aria-pressed="false">
+  <button class="ui room-control" id="fvSound" type="button" aria-label="Film sound" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
   </button>
   </header>
   <div class="detail-body">
   <section class="fv-hero">
-    <video id="fvVideo" src="film/film.mp4" poster="film/poster.jpg" playsinline muted preload="auto" aria-label="SHOKUBUS 최종 영상"></video>
+    <video id="fvVideo" src="film/film.mp4" poster="film/poster.jpg" playsinline muted preload="auto" aria-label="SHOKUBUS film"></video>
     <div id="fvBar" aria-hidden="true"><i></i></div>
   </section>
   <section class="fv-sec" aria-labelledby="fvTitle">
     <header class="fv-heading">
-      <h2 id="fvTitle"><span lang="en">Cross Cut</span> 두 공간 교차편집</h2>
-      <p>콘크리트 공간과 핑크빛 바다가 처음에는 2초씩 번갈아 나온다. 14초부터 컷이 짧아지고, 20초에 숟가락을 입에 댄 장면에서 멈춘 뒤 로고로 끝난다.</p>
+      <h2 id="fvTitle"><span>Cross Cut</span> 30-second storyboard</h2>
+      <p>Two-second cuts alternate between a concrete room and a pink shoreline. The pace picks up at 0:14. At 0:20, the shot holds on the spoon at her lips before the film ends on the logo.</p>
     </header>
-    <ol class="strip" tabindex="0" aria-label="30초 교차편집 콘티, 가로 스크롤">
+    <ol class="strip" tabindex="0" aria-label="Cross-cut storyboard. Scroll horizontally.">
       <li>
         <figure>
-          <img src="film/storyboard/shore.webp" width="800" height="450" alt="분홍 파도가 모래사장으로 밀려오는 장면" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/shore.webp" width="800" height="450" alt="Pink waves washing onto the sand" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">01 2-2</span>
-            <span class="fv-time">0:00 – 0:02 (2초)</span>
-            <p>파도로 시작. 핑크 화면이 먼저 열림</p>
+            <span class="fv-time">0:00 – 0:02 (2 s)</span>
+            <p>Open on pink surf.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/room.webp" width="800" height="450" alt="배에 새겨진 SHOKUBUS 문양" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/room.webp" width="800" height="450" alt="SHOKUBUS emblem on her abdomen" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">02 1-1</span>
-            <span class="fv-time">0:02 – 0:04 (2초)</span>
-            <p>파도 소리가 실내 웅웅으로 툭 바뀜</p>
+            <span class="fv-time">0:02 – 0:04 (2 s)</span>
+            <p>The surf cuts abruptly to a low indoor hum.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/spoon-beach.webp" width="800" height="450" alt="분홍 숟가락들이 꽂힌 해변" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/spoon-beach.webp" width="800" height="450" alt="Pink spoons standing upright on the beach" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">03 2-1</span>
-            <span class="fv-time">0:04 – 0:06 (2초)</span>
-            <p>해변 와이드, 바람 소리 시작</p>
+            <span class="fv-time">0:04 – 0:06 (2 s)</span>
+            <p>Wide shot of the beach. Wind comes in.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/concrete-wind.webp" width="800" height="450" alt="콘크리트 공간에서 바람에 머리카락이 날리는 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/concrete-wind.webp" width="800" height="450" alt="The model’s hair blowing in the concrete room" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">04 1-2</span>
-            <span class="fv-time">0:06 – 0:08 (2초)</span>
-            <p>해변 바람이 지하 바람으로 그대로 이어짐 (소리로 연결)</p>
+            <span class="fv-time">0:06 – 0:08 (2 s)</span>
+            <p>The wind on the beach carries into the basement across the cut.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/sand-search.webp" width="800" height="450" alt="물가의 모래를 더듬는 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/sand-search.webp" width="800" height="450" alt="The model feeling through the sand at the water’s edge" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">05 2-3</span>
-            <span class="fv-time">0:08 – 0:10 (2초)</span>
-            <p>물가에 엎드려 모래를 더듬음</p>
+            <span class="fv-time">0:08 – 0:10 (2 s)</span>
+            <p>She lies at the water’s edge and feels through the sand.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/bag-floor.webp" width="800" height="450" alt="쇼핑백 속에 기대어 있는 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/bag-floor.webp" width="800" height="450" alt="The model reclining in a shopping bag" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">06 1-3</span>
-            <span class="fv-time">0:10 – 0:12 (2초)</span>
-            <p>바닥 짚은 손 → 쇼핑백에서 바닥 짚은 손으로 매치컷</p>
+            <span class="fv-time">0:10 – 0:12 (2 s)</span>
+            <p>Match cut from a hand braced on the sand to a hand braced on the floor by the shopping bag.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/spoon-discovery.webp" width="800" height="450" alt="젖은 모래 위에서 손으로 들어 올린 숟가락" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/spoon-discovery.webp" width="800" height="450" alt="Hands lifting a spoon from wet sand" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">07 2-4</span>
-            <span class="fv-time">0:12 – 0:13 (1초)</span>
-            <p>모래 파는 손</p>
+            <span class="fv-time">0:12 – 0:13 (1 s)</span>
+            <p>Hands digging in the sand.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/bag-stack.webp" width="800" height="450" alt="쇼핑백 더미 속의 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/bag-stack.webp" width="800" height="450" alt="The model surrounded by stacked shopping bags" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">08 1-4</span>
-            <span class="fv-time">0:13 – 0:14 (1초)</span>
-            <p>헤드플립, 베이스 한 방</p>
+            <span class="fv-time">0:13 – 0:14 (1 s)</span>
+            <p>A hair flip lands on a single bass hit.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/room.webp" width="800" height="450" alt="배에 새겨진 SHOKUBUS 문양" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/room.webp" width="800" height="450" alt="SHOKUBUS emblem on her abdomen" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">09 1-1</span>
-            <span class="fv-time">0:14 – 0:15 (1초)</span>
-            <p>여기서부터 점점 빨라짐</p>
+            <span class="fv-time">0:14 – 0:15 (1 s)</span>
+            <p>The cuts get progressively faster.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/spoon-beach.webp" width="800" height="450" alt="분홍 숟가락들이 꽂힌 해변" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/spoon-beach.webp" width="800" height="450" alt="Pink spoons standing upright on the beach" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">10 2-1</span>
-            <span class="fv-time">0:15 – 0:16 (1초)</span>
+            <span class="fv-time">0:15 – 0:16 (1 s)</span>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/concrete-wind.webp" width="800" height="450" alt="콘크리트 공간에서 바람에 머리카락이 날리는 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/concrete-wind.webp" width="800" height="450" alt="The model’s hair blowing in the concrete room" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">11 1-2</span>
-            <span class="fv-time">0:16 – 0:17 (1초)</span>
+            <span class="fv-time">0:16 – 0:17 (1 s)</span>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/sand-search.webp" width="800" height="450" alt="물가의 모래를 더듬는 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/sand-search.webp" width="800" height="450" alt="The model feeling through the sand at the water’s edge" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">12 2-3</span>
-            <span class="fv-time">0:17 – 0:18 (1초)</span>
+            <span class="fv-time">0:17 – 0:18 (1 s)</span>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/bag-floor.webp" width="800" height="450" alt="쇼핑백 속에 기대어 있는 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/bag-floor.webp" width="800" height="450" alt="The model reclining in a shopping bag" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">13 1-3</span>
-            <span class="fv-time">0:18 – 0:19 (1초)</span>
-            <p>0.5초로 더 쪼개도 됨</p>
+            <span class="fv-time">0:18 – 0:19 (1 s)</span>
+            <p>This can be cut into half-second beats.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/spoon-discovery.webp" width="800" height="450" alt="젖은 모래 위에서 손으로 들어 올린 숟가락" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/spoon-discovery.webp" width="800" height="450" alt="Hands lifting a spoon from wet sand" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">14 2-4</span>
-            <span class="fv-time">0:19 – 0:20 (1초)</span>
-            <p>숟가락 꺼내는 순간 멈춤</p>
+            <span class="fv-time">0:19 – 0:20 (1 s)</span>
+            <p>Hold the moment the spoon comes free.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/spoon-lips.webp" width="800" height="450" alt="숟가락을 입에 댄 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/spoon-lips.webp" width="800" height="450" alt="The model holding the spoon to her lips" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">15 2-5</span>
-            <span class="fv-time">0:20 – 0:25 (5초)</span>
-            <p>길게 멈춤. 파도 소리만. 멍한 얼굴</p>
+            <span class="fv-time">0:20 – 0:25 (5 s)</span>
+            <p>A long hold on her blank expression. Only the surf is audible.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/room.webp" width="800" height="450" alt="배에 새겨진 SHOKUBUS 문양" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/room.webp" width="800" height="450" alt="SHOKUBUS emblem on her abdomen" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">16 1-1</span>
-            <span class="fv-time">0:25 – 0:25.5 (0.5초)</span>
-            <p>0.5초 플래시. 배의 로고가 번쩍</p>
+            <span class="fv-time">0:25 – 0:25.5 (0.5 s)</span>
+            <p>A half-second flash of the logo on her abdomen.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/spoon-lips.webp" width="800" height="450" alt="숟가락을 입에 댄 노에" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/spoon-lips.webp" width="800" height="450" alt="The model holding the spoon to her lips" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">17 2-5</span>
-            <span class="fv-time">0:25.5 – 0:28 (2.5초)</span>
-            <p>다시 입. 천천히 눈 한 번 깜빡</p>
+            <span class="fv-time">0:25.5 – 0:28 (2.5 s)</span>
+            <p>Back to the spoon at her lips. One slow blink.</p>
           </figcaption>
         </figure>
       </li>
       <li>
         <figure>
-          <img src="film/storyboard/logo.webp" width="800" height="450" alt="옅은 분홍빛 안개 속 SHOKUBUS 로고" loading="lazy" decoding="async" draggable="false">
+          <img src="film/storyboard/logo.webp" width="800" height="450" alt="SHOKUBUS logo in pale pink mist" loading="lazy" decoding="async" draggable="false">
           <figcaption>
             <span class="fv-shot">18 2-6</span>
-            <span class="fv-time">0:28 – 0:30 (2초)</span>
-            <p>1초 정적 후 숟가락 &quot;팅&quot;, 로고</p>
+            <span class="fv-time">0:28 – 0:30 (2 s)</span>
+            <p>One second of silence, then a spoon chime and the logo.</p>
           </figcaption>
         </figure>
       </li>
