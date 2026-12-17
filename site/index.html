@@ -32,6 +32,14 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
   background-position:center,center top;
 }
 .room-control{background:var(--detail-control);color:var(--detail-ink)}
+#roomAudio{
+  position:fixed;z-index:10;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+  width:44px;height:44px;border:1px solid var(--detail-line);border-radius:50%;
+  background:rgba(17,16,19,.6);color:var(--detail-ink);cursor:pointer;
+}
+#roomAudio svg{display:block;margin:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#roomAudio[aria-pressed="false"] .audio-on,#roomAudio[aria-pressed="true"] .audio-off{display:none}
+#roomAudio:focus-visible{outline:2px solid #eebacc;outline-offset:3px}
 .view-cover{display:block;width:100%;height:100vh;height:100dvh;object-fit:cover}
 @media (max-aspect-ratio:4/3){.view-cover{object-fit:contain}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -40,6 +48,13 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 </head>
 <body>
 <div id="load" role="status" aria-label="방을 불러오는 중"></div>
+<button id="roomAudio" type="button" aria-label="방 배경음" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3z"/>
+    <path class="audio-on" d="M15 9a4 4 0 0 1 0 6m3-8a7 7 0 0 1 0 10"/>
+    <path class="audio-off" d="m16 10 5 5m0-5-5 5"/>
+  </svg>
+</button>
 <style>
 #spoonView{position:fixed;inset:0;z-index:20;opacity:0;pointer-events:none;transition:opacity .7s ease;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior-y:contain}
 #spoonView.on{opacity:1;pointer-events:auto}
@@ -50,7 +65,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 #flash{position:fixed;inset:0;background:#f4f2f1;opacity:0;pointer-events:none;z-index:15;transition:opacity .45s ease}
 </style>
 <style>
-#filmView{position:fixed;inset:0;z-index:25;opacity:0;pointer-events:none;transition:opacity .7s ease;overflow-y:auto;overflow-x:hidden;font:14px/1.6 "Noto Sans KR",system-ui,sans-serif;scrollbar-width:thin}
+#filmView{position:fixed;inset:0;z-index:25;opacity:0;pointer-events:none;transition:opacity .7s ease;overflow-y:auto;overflow-x:hidden;font:1rem/1.6 var(--shoku-serif);scrollbar-width:thin}
 #filmView.on{opacity:1;pointer-events:auto}
 #fvSound svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #fvSound .sound-off,#fvSound[aria-pressed="false"] .sound-on{display:none}
@@ -59,12 +74,29 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 .fv-hero{position:relative;height:100vh}
 #fvVideo{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer}
 #fvBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.12)}#fvBar i{display:block;height:100%;width:0;background:#f3b5ca}
-.fv-sec{padding:clamp(56px,10vh,120px) max(6vw,18px) 0;max-width:1680px;margin:0 auto}
-.fv-sec img,.fv-sec video{display:block;width:100%;height:auto;border-radius:2px;background:#16171a}
-.strip{overflow-x:auto;cursor:grab;scrollbar-width:thin;touch-action:pan-x}
-.strip img{width:auto;height:min(640px,62vh);max-width:none;user-select:none;-webkit-user-drag:none}
-#filmView .fv-sec:last-child{padding-bottom:clamp(56px,10vh,120px)}
-@media (max-width:600px){.strip img{height:48vh}}
+.fv-sec{
+  max-width:1680px;margin:auto;
+  padding:clamp(35px,6vw,100px) var(--gutter) clamp(56px,9vh,110px);
+}
+.fv-heading{max-width:46rem;margin:0 0 clamp(23px,4vw,48px)}
+.fv-heading h2{margin:0;color:#f3dfe7;font:400 clamp(1.125rem,2.1vw,1.7rem)/1.35 var(--shoku-serif)}
+.fv-heading h2 span{display:block;font:400 clamp(3.5rem,8vw,6.3rem)/1.13 var(--shoku-script)}
+.fv-heading p{margin:.85em 0 0;color:#cfc1c8;font-size:clamp(.94rem,1.45vw,1.125rem);word-break:keep-all}
+.strip{
+  display:grid;grid-auto-flow:column;grid-auto-columns:clamp(240px,37vw,520px);align-items:start;
+  gap:clamp(16px,2.1vw,34px);margin:0;padding:0 0 19px;list-style:none;
+  overflow-x:auto;scrollbar-width:thin;scrollbar-color:#927580 transparent;
+  scroll-snap-type:x proximity;overscroll-behavior-x:contain;cursor:grab;
+}
+.strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.strip li{min-width:0;scroll-snap-align:start}
+.strip figure{margin:0}
+.strip img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.strip figcaption{padding:12px 0 0;color:#eee7e9}
+.fv-shot{font-size:1.23rem;font-variant-numeric:lining-nums;letter-spacing:.065em;color:#f3dfe7}
+.fv-time{display:block;margin-top:2px;font-size:.98rem;font-variant-numeric:lining-nums;color:#c8adba}
+.strip figcaption p{margin:6px 0 0;font-size:.96rem;line-height:1.55;word-break:keep-all}
+@media(max-width:650px){.strip{grid-auto-columns:min(78vw,340px)}}
 </style>
 <div id="filmView" class="room-surface detail-view" aria-hidden="true" inert>
   <header class="detail-rail">
@@ -79,7 +111,191 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
     <video id="fvVideo" src="film/film.mp4" poster="film/poster.jpg" playsinline muted preload="auto" aria-label="SHOKUBUS 최종 영상"></video>
     <div id="fvBar" aria-hidden="true"><i></i></div>
   </section>
-  <section class="fv-sec"><div class="strip" tabindex="0" aria-label="Cross-cut storyboard"><img src="film/crosscut.jpg" width="4623" height="640" alt="교차편집 타임라인 콘티" loading="lazy" draggable="false"></div></section>
+  <section class="fv-sec" aria-labelledby="fvTitle">
+    <header class="fv-heading">
+      <h2 id="fvTitle"><span lang="en">Cross Cut</span> 두 공간 교차편집</h2>
+      <p>콘크리트 공간과 핑크빛 바다가 처음에는 2초씩 번갈아 나온다. 14초부터 컷이 짧아지고, 20초에 숟가락을 입에 댄 장면에서 멈춘 뒤 로고로 끝난다.</p>
+    </header>
+    <ol class="strip" tabindex="0" aria-label="30초 교차편집 콘티, 가로 스크롤">
+      <li>
+        <figure>
+          <img src="film/storyboard/shore.webp" width="800" height="450" alt="분홍 파도가 모래사장으로 밀려오는 장면" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">01 2-2</span>
+            <span class="fv-time">0:00 – 0:02 (2초)</span>
+            <p>파도로 시작. 핑크 화면이 먼저 열림</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/room.webp" width="800" height="450" alt="배에 새겨진 SHOKUBUS 문양" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">02 1-1</span>
+            <span class="fv-time">0:02 – 0:04 (2초)</span>
+            <p>파도 소리가 실내 웅웅으로 툭 바뀜</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/spoon-beach.webp" width="800" height="450" alt="분홍 숟가락들이 꽂힌 해변" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">03 2-1</span>
+            <span class="fv-time">0:04 – 0:06 (2초)</span>
+            <p>해변 와이드, 바람 소리 시작</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/concrete-wind.webp" width="800" height="450" alt="콘크리트 공간에서 바람에 머리카락이 날리는 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">04 1-2</span>
+            <span class="fv-time">0:06 – 0:08 (2초)</span>
+            <p>해변 바람이 지하 바람으로 그대로 이어짐 (소리로 연결)</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/sand-search.webp" width="800" height="450" alt="물가의 모래를 더듬는 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">05 2-3</span>
+            <span class="fv-time">0:08 – 0:10 (2초)</span>
+            <p>물가에 엎드려 모래를 더듬음</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/bag-floor.webp" width="800" height="450" alt="쇼핑백 속에 기대어 있는 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">06 1-3</span>
+            <span class="fv-time">0:10 – 0:12 (2초)</span>
+            <p>바닥 짚은 손 → 쇼핑백에서 바닥 짚은 손으로 매치컷</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/spoon-discovery.webp" width="800" height="450" alt="젖은 모래 위에서 손으로 들어 올린 숟가락" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">07 2-4</span>
+            <span class="fv-time">0:12 – 0:13 (1초)</span>
+            <p>모래 파는 손</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/bag-stack.webp" width="800" height="450" alt="쇼핑백 더미 속의 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">08 1-4</span>
+            <span class="fv-time">0:13 – 0:14 (1초)</span>
+            <p>헤드플립, 베이스 한 방</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/room.webp" width="800" height="450" alt="배에 새겨진 SHOKUBUS 문양" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">09 1-1</span>
+            <span class="fv-time">0:14 – 0:15 (1초)</span>
+            <p>여기서부터 점점 빨라짐</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/spoon-beach.webp" width="800" height="450" alt="분홍 숟가락들이 꽂힌 해변" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">10 2-1</span>
+            <span class="fv-time">0:15 – 0:16 (1초)</span>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/concrete-wind.webp" width="800" height="450" alt="콘크리트 공간에서 바람에 머리카락이 날리는 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">11 1-2</span>
+            <span class="fv-time">0:16 – 0:17 (1초)</span>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/sand-search.webp" width="800" height="450" alt="물가의 모래를 더듬는 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">12 2-3</span>
+            <span class="fv-time">0:17 – 0:18 (1초)</span>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/bag-floor.webp" width="800" height="450" alt="쇼핑백 속에 기대어 있는 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">13 1-3</span>
+            <span class="fv-time">0:18 – 0:19 (1초)</span>
+            <p>0.5초로 더 쪼개도 됨</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/spoon-discovery.webp" width="800" height="450" alt="젖은 모래 위에서 손으로 들어 올린 숟가락" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">14 2-4</span>
+            <span class="fv-time">0:19 – 0:20 (1초)</span>
+            <p>숟가락 꺼내는 순간 멈춤</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/spoon-lips.webp" width="800" height="450" alt="숟가락을 입에 댄 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">15 2-5</span>
+            <span class="fv-time">0:20 – 0:25 (5초)</span>
+            <p>길게 멈춤. 파도 소리만. 멍한 얼굴</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/room.webp" width="800" height="450" alt="배에 새겨진 SHOKUBUS 문양" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">16 1-1</span>
+            <span class="fv-time">0:25 – 0:25.5 (0.5초)</span>
+            <p>0.5초 플래시. 배의 로고가 번쩍</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/spoon-lips.webp" width="800" height="450" alt="숟가락을 입에 댄 노에" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">17 2-5</span>
+            <span class="fv-time">0:25.5 – 0:28 (2.5초)</span>
+            <p>다시 입. 천천히 눈 한 번 깜빡</p>
+          </figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <img src="film/storyboard/logo.webp" width="800" height="450" alt="옅은 분홍빛 안개 속 SHOKUBUS 로고" loading="lazy" decoding="async" draggable="false">
+          <figcaption>
+            <span class="fv-shot">18 2-6</span>
+            <span class="fv-time">0:28 – 0:30 (2초)</span>
+            <p>1초 정적 후 숟가락 &quot;팅&quot;, 로고</p>
+          </figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
   </div>
 </div>
 <style>
@@ -207,15 +423,32 @@ Realistic photo, no text, no labels.</pre></section></figcaption></figure>
   --edge-fade:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.16) calc(var(--edge-top)*.23),rgba(0,0,0,.56) calc(var(--edge-top)*.50),rgba(0,0,0,.89) calc(var(--edge-top)*.77),#000 var(--edge-top) calc(100% - var(--edge-depth)),rgba(0,0,0,.97) calc(100% - var(--edge-depth)*.89),rgba(0,0,0,.85) calc(100% - var(--edge-depth)*.73),rgba(0,0,0,.65) calc(100% - var(--edge-depth)*.56),rgba(0,0,0,.41) calc(100% - var(--edge-depth)*.40),rgba(0,0,0,.20) calc(100% - var(--edge-depth)*.25),rgba(0,0,0,.061) calc(100% - var(--edge-depth)*.12),rgba(0,0,0,.015) calc(100% - var(--edge-depth)*.055),transparent 100%);
   -webkit-mask-image:var(--edge-fade);mask-image:var(--edge-fade);
 }
-#modelView .model-editorial{background:transparent}
-#modelView .model-editorial > img{--edge-depth:min(clamp(95px,16svh,220px),27%)}
-#modelView .model-editorial-secondary > img{--edge-top:min(clamp(32px,8svh,96px),13%)}
+#modelView .model-editorial{
+  position:relative;isolation:isolate;
+  --halo:radial-gradient(ellipse farthest-side at 50% 52%,#000 22%,rgba(0,0,0,.65) 54%,transparent 100%);
+}
+#modelView .model-editorial::before,#modelView .model-editorial::after{
+  content:"";position:absolute;pointer-events:none;
+  inset:0;max-width:1100px;margin-inline:auto;
+}
+#modelView .model-editorial::before{
+  z-index:-1;
+  background:
+    radial-gradient(ellipse 54% 41% at 52% 46%,rgba(211,164,189,.22),transparent 100%),
+    radial-gradient(ellipse 35% 44% at 38% 67%,rgba(147,137,178,.16),transparent 100%),
+    radial-gradient(ellipse 39% 33% at 69% 65%,rgba(232,164,188,.15),transparent 98%);
+  filter:blur(clamp(16px,3vw,48px));
+}
+#modelView .model-editorial::after{
+  background:url("model/dust.png") center / 672px 480px repeat;
+  -webkit-mask-image:var(--halo);mask-image:var(--halo);
+  opacity:.42;mix-blend-mode:screen;
+}
 #modelView .model-editorial > img{
-  --portrait-sides:linear-gradient(to right,transparent 0,#000 3.6%,#000 96.4%,transparent 100%);
-  -webkit-mask-image:var(--edge-fade),var(--portrait-sides);
-  mask-image:var(--edge-fade),var(--portrait-sides);
-  -webkit-mask-composite:source-in;
-  mask-composite:intersect;
+  --portrait-y:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.76) 5%,#000 12% 72%,rgba(0,0,0,.94) 82%,rgba(0,0,0,.56) 92%,transparent 100%);
+  --portrait-x:linear-gradient(to right,transparent,rgba(0,0,0,.66) 4%,#000 12% 88%,rgba(0,0,0,.66) 96%,transparent);
+  -webkit-mask-image:var(--portrait-y),var(--portrait-x);mask-image:var(--portrait-y),var(--portrait-x);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
 }
 #modelView .model-editorial-secondary{margin-top:calc(-1 * clamp(26px,6svh,80px))}
 
@@ -247,6 +480,12 @@ Realistic photo, no text, no labels.</pre></section></figcaption></figure>
   <div class="sv-sheet sv-cover scroll-photo-edge"><img class="view-cover" src="spoon/cover.png" alt="흰 바탕 위에 반복된 숟가락 드로잉과 SHOKUBUS 로고" draggable="false"></div>
   <section id="svTurntable" class="sv-sheet" tabindex="0" aria-label="숟가락 턴테이블. 드래그하거나 좌우 방향키로 회전합니다.">
     <canvas id="svCanvas"></canvas>
+  </section>
+  <section class="sv-process" aria-label="숟가락 제작 과정">
+    <figure class="sv-process-render"><img src="spoon/process/render-sheet.webp" width="1440" height="960" alt="여러 각도에서 렌더링한 분홍색 숟가락" loading="lazy" decoding="async"></figure>
+    <figure class="sv-process-files"><img src="spoon/process/source-files.webp" width="868" height="254" alt="숟가락의 Blender, STL, 3MF 원본 파일" loading="lazy" decoding="async"></figure>
+    <figure class="sv-process-log"><img src="spoon/process/render-log.webp" width="1155" height="669" alt="숟가락 턴테이블의 프레임 렌더링 기록" loading="lazy" decoding="async"></figure>
+    <figure class="sv-process-print"><img src="spoon/process/printed-spoon.webp" width="850" height="1134" alt="3D 프린터 앞에서 찍은 흰색 숟가락 시제품" loading="lazy" decoding="async"></figure>
   </section>
   </div>
 </div>
@@ -300,10 +539,6 @@ Realistic photo, no text, no labels.</pre></section></figcaption></figure>
 .fv-hero{height:100%;min-height:100%;max-height:none;aspect-ratio:auto;background:#101012}
 #fvVideo{position:absolute;inset:0}
 #fvBar{pointer-events:none}
-.fv-sec{padding:clamp(24px,5vw,80px) var(--gutter) 0;}
-.fv-sec img,.fv-sec video{border-radius:0;}
-.strip{touch-action:auto;}
-.strip img{height:clamp(192px,48svh,470px);}
 #sdTracks{min-height:100%;padding:clamp(24px,5vw,72px) var(--gutter);}
 #phGrid{max-width:1600px;margin:auto;columns:4 250px;column-gap:clamp(8px,1.2vw,18px);padding:var(--gutter);}
 #phLb{
@@ -439,7 +674,7 @@ Realistic photo, no text, no labels.</pre></section></figcaption></figure>
  background-size:100% 100%,560px 560px;
 }
 #spoonView .detail-rail{border-bottom-color:rgba(177,144,157,.10);background:#151317;}
-#spoonView .detail-body{scrollbar-gutter:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior-y:contain;}
+#spoonView .detail-body{scrollbar-gutter:auto;scroll-snap-type:y proximity;scrollbar-width:none;overscroll-behavior-y:contain;}
 #spoonView .detail-body::-webkit-scrollbar{display:none;}
 #spoonView .sv-sheet{box-sizing:border-box;height:100%;min-height:100%;max-height:100%;scroll-snap-align:start;scroll-snap-stop:always;}
 #spoonView .sv-cover{position:relative;display:block;inline-size:100%;min-inline-size:0;overflow:hidden;}
@@ -453,6 +688,42 @@ Realistic photo, no text, no labels.</pre></section></figcaption></figure>
 }
 #svTurntable canvas{cursor:inherit;filter:none;}
 #svTurntable:focus-visible{outline:1px solid #a78090;outline-offset:-4px;}
+.sv-process{
+  box-sizing:border-box;min-height:100%;max-width:1610px;margin:auto;padding:clamp(54px,9vh,112px) var(--gutter);
+  display:grid;grid-template-columns:1.35fr 1fr .88fr;grid-template-areas:"render files print" "render log print";
+  grid-template-rows:1fr 1.35fr;align-items:center;column-gap:clamp(22px,4vw,64px);row-gap:clamp(22px,3vw,48px);
+  scroll-snap-align:start;
+}
+.sv-process figure{
+  position:relative;isolation:isolate;margin:0;min-width:0;
+  border:1px solid rgba(240,169,199,.68);
+  box-shadow:0 0 10px rgba(241,145,187,.2),0 0 34px rgba(218,111,161,.16);
+}
+.sv-process figure::before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:rgba(245,155,195,.35);filter:blur(25px);
+}
+.sv-process img{display:block;width:100%;height:auto}
+.sv-process-render{grid-area:render}
+.sv-process-files{grid-area:files;align-self:end}
+.sv-process-log{grid-area:log;align-self:start}
+.sv-process-print{grid-area:print}
+@media(max-width:760px){
+  .sv-process{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"render render" "files print" "log print";
+    grid-template-rows:auto auto auto;align-content:center;
+    column-gap:clamp(14px,4vw,28px);row-gap:clamp(21px,6vw,38px);
+  }
+}
+@media(max-width:540px){
+  .sv-process{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"render" "files" "log" "print";
+    grid-template-rows:repeat(4,auto);
+  }
+  .sv-process-print{width:min(100%,310px);justify-self:center}
+}
 
 </style>
 <script type="module">
@@ -878,6 +1149,69 @@ function pick(e) {                                      // undo the lens bulge s
   return best;
 }
 let hoverT = null, mode = 'room', push = 0, pushTarget = 0;
+
+const roomAudio = document.getElementById('roomAudio');
+const RoomAudioContext = window.AudioContext || window.webkitAudioContext;
+let roomAudioEnabled = true;
+let roomContext, roomBuffer, roomBufferRequest, roomLoop;
+
+function syncRoomAudio() {
+  const inRoom = mode === 'room';
+  roomAudio.hidden = !inRoom || !RoomAudioContext;
+  const audible = inRoom && !document.hidden && roomAudioEnabled && roomContext?.state === 'running';
+
+  if (!audible && roomLoop) {
+    const now = roomContext.currentTime;
+    roomLoop.gain.gain.setTargetAtTime(0, now, .022);
+    roomLoop.source.stop(now + .12);
+    roomLoop = null;
+  }
+  if (audible && roomBuffer && !roomLoop) {
+    const source = roomContext.createBufferSource();
+    const gain = roomContext.createGain();
+    source.buffer = roomBuffer;
+    source.loop = true;
+    source.connect(gain).connect(roomContext.destination);
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(1, roomContext.currentTime, .25);
+    source.start();
+    roomLoop = { source, gain };
+  }
+  roomAudio.setAttribute('aria-pressed', String(Boolean(roomLoop)));
+}
+
+function startRoomAudio() {
+  if (!roomAudioEnabled || !RoomAudioContext) return;
+  if (!roomContext) {
+    roomContext = new RoomAudioContext();
+    roomContext.addEventListener('statechange', syncRoomAudio);
+  }
+  if (roomContext.state !== 'running') roomContext.resume().then(syncRoomAudio).catch(() => {});
+  if (!roomBufferRequest) {
+    roomBufferRequest = fetch('sound/room-ambience.wav').then(response => {
+      if (!response.ok) throw new Error('Room ambience unavailable');
+      return response.arrayBuffer();
+    }).then(bytes => roomContext.decodeAudioData(bytes)).then(buffer => {
+      roomBuffer = buffer;
+      syncRoomAudio();
+    }).catch(() => { roomBufferRequest = null; });
+  }
+  syncRoomAudio();
+}
+
+function setRoomMode(next) {
+  mode = next;
+  syncRoomAudio();
+}
+
+renderer.domElement.addEventListener('click', startRoomAudio);
+roomAudio.addEventListener('click', () => {
+  roomAudioEnabled = !roomContext || !roomAudioEnabled;
+  if (roomAudioEnabled) startRoomAudio();
+  else syncRoomAudio();
+});
+document.addEventListener('visibilitychange', syncRoomAudio);
+syncRoomAudio();
 renderer.domElement.addEventListener('pointermove', e => { if (mode !== 'room') return; hoverT = pick(e); renderer.domElement.style.cursor = hoverT ? 'pointer' : 'crosshair'; });
 renderer.domElement.addEventListener('click', e => { if (mode !== 'room') return; const t = pick(e); if (t === 'spoon') openSpoon(); if (t === 'cam') openFilm(); if (t === 'sound') openSound(); if (t === 'phone') openPhoto(); if (t === 'model') openModel(); if (t === 'bag') openPack(); });
 
@@ -891,7 +1225,7 @@ let svReady = false, lastSpoonPrefetch = -1;
 let svAngle = 0, svTarget = 0, svVelocity = 0, svIdle = 0, svPointer = null, lastSpoonDraw = '';
 const TAU = Math.PI * 2;
 const wrapFrame = x => (x % NF + NF) % NF;
-const turntableAtRest = () => spoonScroll.scrollTop >= spoonScroll.scrollHeight - spoonScroll.clientHeight - 2;
+const turntableAtRest = () => Math.abs(spoonScroll.scrollTop - svTurntable.offsetTop) <= 2;
 function getSpoonFrame(n) {
   const i = wrapFrame(n);
   const existing = svFrames.get(i);
@@ -928,9 +1262,7 @@ function setupSpoon() {
 }
 new ResizeObserver(() => {
   if (!sv.classList.contains('on')) return;
-  const snapped = spoonScroll.scrollTop > spoonScroll.clientHeight * .53;
   layoutSpoon();
-  if (snapped) spoonScroll.scrollTop = spoonScroll.scrollHeight - spoonScroll.clientHeight;
 }).observe(svTurntable);
 function drawSpoon() {
   const index = wrapFrame(Math.round(svAngle / TAU * NF));
@@ -944,10 +1276,10 @@ function drawSpoon() {
   lastSpoonDraw = shown.img.src;
 }
 svTurntable.addEventListener('wheel', e => {
-  if (e.ctrlKey || !turntableAtRest() || e.deltaY < -Math.abs(e.deltaX)) return;
+  if (e.ctrlKey || !turntableAtRest() || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return;
   if (e.cancelable) e.preventDefault();
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? spoonScroll.clientHeight : 1;
-  svTarget += clamp((e.deltaY+e.deltaX)*unit,-155,155)*.004;
+  svTarget += clamp(e.deltaX*unit,-155,155)*.004;
   svIdle=0;
 },{passive:false});
 svTurntable.addEventListener('pointerdown', e => {
@@ -978,15 +1310,15 @@ svTurntable.addEventListener('keydown', e => {
   e.preventDefault(); svTarget += e.key === 'ArrowRight' ? .25 : -.25; svVelocity = 0; svIdle=0;
 });
 function openSpoon() {
-  mode = 'zoom'; pushAim.copy(spoonPivot.getWorldPosition(tmpV)); pushTarget = 1; setupSpoon();
+  setRoomMode('zoom'); pushAim.copy(spoonPivot.getWorldPosition(tmpV)); pushTarget = 1; setupSpoon();
   setTimeout(() => { flash.style.opacity = 1; }, 380);
   setTimeout(() => {
-    mode = 'spoon'; sv.inert = false; sv.classList.add('on'); sv.setAttribute('aria-hidden', 'false');
+    setRoomMode('spoon'); sv.inert = false; sv.classList.add('on'); sv.setAttribute('aria-hidden', 'false');
     spoonScroll.scrollTop = 0; svAngle=0;svTarget=0;svVelocity=0;svIdle=0;layoutSpoon(); flash.style.opacity = 0;
   }, 820);
 }
 function closeSpoon() {
-  sv.classList.remove('on'); sv.inert = true; sv.setAttribute('aria-hidden', 'true'); mode = 'room'; pushTarget = 0;
+  sv.classList.remove('on'); sv.inert = true; sv.setAttribute('aria-hidden', 'true'); setRoomMode('room'); pushTarget = 0;
   svPointer=null;svTurntable.classList.remove('drag');
 }
 document.getElementById('svBack').addEventListener('click', closeSpoon);
@@ -1007,10 +1339,10 @@ const fv = document.getElementById('filmView'), fvVid = document.getElementById(
 const syncFilmSound = () => fvSound.setAttribute('aria-pressed', String(!fvVid.muted));
 fvVid.addEventListener('volumechange', syncFilmSound);
 function openFilm() {
-  mode = 'zoom'; pushAim.copy(camcorder.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.1, 0)); pushTarget = 1;
+  setRoomMode('zoom'); pushAim.copy(camcorder.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.1, 0)); pushTarget = 1;
   setTimeout(() => { flash.style.opacity = 1; }, 380);
   setTimeout(() => {
-    mode = 'film'; fv.inert = false; fv.classList.add('on'); fv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; fv.querySelector(".detail-body").scrollTop = 0;
+    setRoomMode('film'); fv.inert = false; fv.classList.add('on'); fv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; fv.querySelector(".detail-body").scrollTop = 0; strip.scrollLeft = 0;
     fvVid.currentTime = 0; fvBar.style.width = '0%';
     fvVid.muted = false; syncFilmSound();
     fvVid.play().catch(() => {
@@ -1022,7 +1354,7 @@ function openFilm() {
 }
 function closeFilm() {
   fvVid.pause();
-  fv.classList.remove('on'); fv.inert = true; fv.setAttribute('aria-hidden', 'true'); mode = 'room'; pushTarget = 0;
+  fv.classList.remove('on'); fv.inert = true; fv.setAttribute('aria-hidden', 'true'); setRoomMode('room'); pushTarget = 0;
 }
 document.getElementById('fvBack').addEventListener('click', closeFilm);
 const fvPlay = document.getElementById('fvPlay');
@@ -1037,11 +1369,21 @@ fvPlay.addEventListener('click', toggleFilm);
 for (const event of ['play','pause','ended']) fvVid.addEventListener(event, syncFilmPlay);
 fvSound.addEventListener('click', () => { fvVid.muted = !fvVid.muted; syncFilmSound(); if (fvVid.paused && !fvVid.ended) fvVid.play().catch(syncFilmPlay); });
 fvVid.addEventListener('timeupdate', () => { fvBar.style.width = (fvVid.currentTime / (fvVid.duration || 30) * 100) + '%'; });
-const strip = document.querySelector('#filmView .strip');                     // drag the crosscut strip sideways
-let sx = null, sl = 0;
-strip.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; sx = e.clientX; sl = strip.scrollLeft; strip.setPointerCapture(e.pointerId); });
-strip.addEventListener('pointermove', e => { if (sx !== null) strip.scrollLeft = sl - (e.clientX - sx); });
-strip.addEventListener('lostpointercapture', () => { sx = null; });
+const strip = document.querySelector('#filmView .strip');
+let stripDrag = null;
+strip.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || event.button !== 0) return;
+  stripDrag = { x: event.clientX, left: strip.scrollLeft };
+  strip.setPointerCapture(event.pointerId);
+  strip.classList.add('drag');
+});
+strip.addEventListener('pointermove', event => {
+  if (stripDrag) strip.scrollLeft = stripDrag.left + stripDrag.x - event.clientX;
+});
+strip.addEventListener('lostpointercapture', () => {
+  stripDrag = null;
+  strip.classList.remove('drag');
+});
 
 // ---------- keyboard and speakers: the three final sound mixes ----------
 const sdv = document.getElementById('soundView');
@@ -1130,7 +1472,7 @@ function buildSound(tracks) {
 }
 
 function openSound() {
-  mode = 'zoom'; pushAim.copy(keyboard.getWorldPosition(tmpV)).add(new THREE.Vector3(-0.5, 0.15, -0.2)); pushTarget = 1;
+  setRoomMode('zoom'); pushAim.copy(keyboard.getWorldPosition(tmpV)).add(new THREE.Vector3(-0.5, 0.15, -0.2)); pushTarget = 1;
   if (!soundLoad) {
     soundLoad = fetch('sound/tracks.json').then(response => {
       if (!response.ok) throw new Error('Sound waveforms unavailable');
@@ -1139,7 +1481,7 @@ function openSound() {
   }
   setTimeout(() => { flash.style.opacity = 1; }, 380);
   setTimeout(() => {
-    mode = 'sound'; sdv.inert = false; sdv.classList.add('on'); sdv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0;
+    setRoomMode('sound'); sdv.inert = false; sdv.classList.add('on'); sdv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0;
     sdv.querySelector(".detail-body").scrollTop = 0;
     syncSoundPlayback();
   }, 820);
@@ -1149,7 +1491,7 @@ function closeSound() {
   soundPlayer.pause();
   if (currentWave) soundPlayer.currentTime = 0;
   currentWave = null;
-  sdv.classList.remove('on'); sdv.inert = true; sdv.setAttribute('aria-hidden', 'true'); mode = 'room'; pushTarget = 0;
+  sdv.classList.remove('on'); sdv.inert = true; sdv.setAttribute('aria-hidden', 'true'); setRoomMode('room'); pushTarget = 0;
 }
 document.getElementById('sdBack').addEventListener('click', closeSound);
 for (const event of ['play', 'pause', 'ended', 'seeked']) soundPlayer.addEventListener(event, syncSoundPlayback);
@@ -1355,32 +1697,32 @@ addEventListener('keydown', e => { if (!lbOpen) return; if (e.key === 'ArrowRigh
 let tx = null; lb.addEventListener('touchstart', e => { tx = e.target.closest('.ph-zoom-note,.photo-rail') ? null : e.touches[0].clientX; }, {passive:true});
 lb.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) stepLb(dx < 0 ? 1 : -1); tx = null; });
 function openPhoto() {
-  mode = 'zoom'; pushAim.copy(phone.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.1, 0)); pushTarget = 1;
+  setRoomMode('zoom'); pushAim.copy(phone.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.1, 0)); pushTarget = 1;
   if (!phBuilt) buildPhotos();
   setTimeout(() => { flash.style.opacity = 1; }, 380);
-  setTimeout(() => { mode = 'photo'; pv.inert = false; pv.querySelector(".detail-body").scrollTop = 0; pv.classList.add('on'); pv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; }, 820);
+  setTimeout(() => { setRoomMode('photo'); pv.inert = false; pv.querySelector(".detail-body").scrollTop = 0; pv.classList.add('on'); pv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; }, 820);
 }
-function closePhoto() { closeLb(false); touchCard = null; setActivePhoto(null); pv.inert = true; pv.classList.remove('on'); pv.setAttribute('aria-hidden', 'true'); mode = 'room'; pushTarget = 0; }
+function closePhoto() { closeLb(false); touchCard = null; setActivePhoto(null); pv.inert = true; pv.classList.remove('on'); pv.setAttribute('aria-hidden', 'true'); setRoomMode('room'); pushTarget = 0; }
 document.getElementById('phBack').addEventListener('click', closePhoto);
 
 // ---------- click the model on the bed -> her profile, sheets and the prompts ----------
 const mdv = document.getElementById('modelView');
 function openModel() {
-  mode = 'zoom'; pushAim.copy(fig.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.55, 0)); pushTarget = 1;
+  setRoomMode('zoom'); pushAim.copy(fig.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.55, 0)); pushTarget = 1;
   setTimeout(() => { flash.style.opacity = 1; }, 380);
-  setTimeout(() => { mode = 'model'; mdv.querySelector(".detail-body").scrollTop = 0; mdv.inert = false; mdv.classList.add('on'); mdv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; }, 820);
+  setTimeout(() => { setRoomMode('model'); mdv.querySelector(".detail-body").scrollTop = 0; mdv.inert = false; mdv.classList.add('on'); mdv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; }, 820);
 }
-function closeModel() { mdv.classList.remove('on'); mdv.inert = true; mdv.setAttribute('aria-hidden', 'true'); mode = 'room'; pushTarget = 0; }
+function closeModel() { mdv.classList.remove('on'); mdv.inert = true; mdv.setAttribute('aria-hidden', 'true'); setRoomMode('room'); pushTarget = 0; }
 document.getElementById('mdBack').addEventListener('click', closeModel);
 
 // ---------- click the shopping bag -> package photos ----------
 const pkv = document.getElementById('packView');
 function openPack() {
-  mode = 'zoom'; pushAim.copy(bag.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.3, 0)); pushTarget = 1;
+  setRoomMode('zoom'); pushAim.copy(bag.getWorldPosition(tmpV)).add(new THREE.Vector3(0, 0.3, 0)); pushTarget = 1;
   setTimeout(() => { flash.style.opacity = 1; }, 380);
-  setTimeout(() => { mode = 'pack'; pkv.querySelector(".detail-body").scrollTop = 0; pkv.inert = false; pkv.classList.add('on'); pkv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; }, 820);
+  setTimeout(() => { setRoomMode('pack'); pkv.querySelector(".detail-body").scrollTop = 0; pkv.inert = false; pkv.classList.add('on'); pkv.setAttribute('aria-hidden', 'false'); flash.style.opacity = 0; }, 820);
 }
-function closePack() { pkv.classList.remove('on'); pkv.inert = true; pkv.setAttribute('aria-hidden', 'true'); mode = 'room'; pushTarget = 0; }
+function closePack() { pkv.classList.remove('on'); pkv.inert = true; pkv.setAttribute('aria-hidden', 'true'); setRoomMode('room'); pushTarget = 0; }
 document.getElementById('pkBack').addEventListener('click', closePack);
 
 const clock = new THREE.Clock();
