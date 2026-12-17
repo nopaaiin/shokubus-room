@@ -1173,7 +1173,7 @@ function syncRoomAudio() {
     source.loop = true;
     source.connect(gain).connect(roomContext.destination);
     gain.gain.value = 0;
-    gain.gain.setTargetAtTime(1, roomContext.currentTime, .25);
+    gain.gain.setTargetAtTime(.25, roomContext.currentTime, .25);
     source.start();
     roomLoop = { source, gain };
   }
