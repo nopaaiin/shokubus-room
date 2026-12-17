@@ -1,0 +1,66 @@
+name: Publish SHOKUBUS Room
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy and verify the existing public site on the first run
+        shell: bash
+        run: |
+          if [ ! -f site/index.html ]; then
+            python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.parse import quote
+          import hashlib, re, subprocess
+          base = "https://shokubus-room.a01064941102.chatgpt.site/"
+          def fetch(line):
+              digest, name = line.split(maxsplit=1)
+              name = name.removeprefix("./")
+              if not re.fullmatch(r"[a-zA-Z0-9_. /-]+", name) or name.startswith("/") or ".." in name.split("/"):
+                  raise ValueError(name)
+              outfile = Path("site") / name
+              outfile.parent.mkdir(parents=True, exist_ok=True)
+              url = base + ("" if name == "index.html" else quote(name, safe="/")) + "?v=20"
+              subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "40", url, "-o", str(outfile)], check=True)
+              if hashlib.sha256(outfile.read_bytes()).hexdigest() != digest:
+                  raise ValueError("Checksum mismatch: " + name)
+          with ThreadPoolExecutor(max_workers=12) as pool:
+              list(pool.map(fetch, Path(".github/pages-sha256.txt").read_text().splitlines()))
+          PY
+            touch site/.nojekyll
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site
+            git commit -m "Import the verified SHOKUBUS Room build"
+            git push origin HEAD:main
+          fi
+          test -s site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
